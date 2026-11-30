@@ -39,6 +39,7 @@
     --accent: #3454D1; --accent-soft: #E7EBFB; --good: #1E8A5F; --good-soft: #E4F5EC; --warning: #B8801E; --warning-soft: #FBF1DE; --critical: #C23B3B; --critical-soft: #FBE7E4;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
   .dash { padding: 28px 16px 48px; }
   .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
@@ -102,7 +103,6 @@
 
   <div class="topbar" id="topbar" hidden>
     <span class="viewers" id="viewers"></span><span id="viewerName"></span>
-    <a class="top-btn" href="https://bqe-support.github.io/boards/" style="text-decoration:none">Support Boards</a>
     <button type="button" class="top-btn" id="refreshBtn">Refresh</button>
     <button type="button" class="top-btn" id="themeBtn">Theme</button>
     <button type="button" class="top-btn" id="signOutBtn">Sign out</button>
@@ -170,7 +170,7 @@
         <div>Cost counts every input token at full price, including cached ones, so it overstates the real bill somewhat.</div>
       </div>
     </details>
-    <div class="footer">BQE Software &middot; Internal &middot; Version 1.0</div>
+    <div class="footer">BQE Software &middot; Internal &middot; Version 1.1</div>
   </div>
 
 </div></div>
