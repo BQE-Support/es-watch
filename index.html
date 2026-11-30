@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ES Analyst Watch</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233454D1'/%3E%3Ctext x='16' y='22' font-size='15' text-anchor='middle' fill='white' font-family='Georgia'%3EES%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script src="bqe-board.js"></script>
+<style>
+  :root {
+    --bg: #F5F6F9; --surface: #FFFFFF; --surface-alt: #ECEFF5; --border: #DDE1EA;
+    --ink: #16213E; --ink-2: #47517A; --ink-3: #8890AC;
+    --accent: #3454D1; --accent-soft: #E7EBFB;
+    --good: #1E8A5F; --good-soft: #E4F5EC; --warning: #B8801E; --warning-soft: #FBF1DE; --critical: #C23B3B; --critical-soft: #FBE7E4;
+    --seg-main: #3454D1; --seg-premium: #1E8A8A; --seg-low: #7A4FA0;
+    --shadow: 0 1px 2px rgba(22,33,62,0.06), 0 6px 16px rgba(22,33,62,0.06);
+    --serif: Georgia, "Iowan Old Style", "Source Serif 4", "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0C1220; --surface: #131A2B; --surface-alt: #1B2438; --border: #29334A;
+      --ink: #E9ECF6; --ink-2: #B0B7D1; --ink-3: #7C86A3; --accent: #7C93F5; --accent-soft: #1E2748;
+      --good: #4FC090; --good-soft: #123024; --warning: #E3AC49; --warning-soft: #34240A; --critical: #E2685A; --critical-soft: #38201B;
+      --seg-main: #7C93F5; --seg-premium: #4FBEBE; --seg-low: #B98CDB;
+      --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 6px 20px rgba(0,0,0,0.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0C1220; --surface: #131A2B; --surface-alt: #1B2438; --border: #29334A;
+    --ink: #E9ECF6; --ink-2: #B0B7D1; --ink-3: #7C86A3; --accent: #7C93F5; --accent-soft: #1E2748;
+    --good: #4FC090; --good-soft: #123024; --warning: #E3AC49; --warning-soft: #34240A; --critical: #E2685A; --critical-soft: #38201B;
+    --seg-main: #7C93F5; --seg-premium: #4FBEBE; --seg-low: #B98CDB;
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 6px 20px rgba(0,0,0,0.3);
+  }
+  :root[data-theme="light"] {
+    --bg: #F5F6F9; --surface: #FFFFFF; --surface-alt: #ECEFF5; --border: #DDE1EA; --ink: #16213E; --ink-2: #47517A; --ink-3: #8890AC;
+    --accent: #3454D1; --accent-soft: #E7EBFB; --good: #1E8A5F; --good-soft: #E4F5EC; --warning: #B8801E; --warning-soft: #FBF1DE; --critical: #C23B3B; --critical-soft: #FBE7E4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+  .dash { padding: 28px 16px 48px; }
+  .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+  .masthead { display: flex; flex-direction: column; gap: 6px; }
+  .eyebrow { font: 600 11px/1 var(--sans); letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); }
+  h1 { font: 400 30px/1.15 var(--serif); margin: 0; }
+  .scope-line { color: var(--ink-2); max-width: 820px; }
+  .snapshot-tag { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; font-size: 12px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; }
+  .snapshot-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
+  .snapshot-dot.live { background: var(--good); } .snapshot-dot.stale { background: var(--critical); }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; box-shadow: var(--shadow); }
+  details.panel summary { cursor: pointer; font: 400 16px/1.2 var(--serif); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+  details.panel summary::-webkit-details-marker { display: none; }
+  details.panel summary::after { content: "+"; font-family: var(--sans); font-size: 18px; color: var(--ink-3); }
+  details.panel[open] summary::after { content: "\2212"; }
+  .section-title { font: 400 19px/1.2 var(--serif); margin: 0 0 10px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow); text-align: left; cursor: pointer; appearance: none; font: inherit; color: inherit; }
+  .kpi.active { border-color: var(--accent); background: var(--accent-soft); }
+  .kpi .v { font: 400 28px/1.1 var(--serif); } .kpi .l { font-size: 12px; color: var(--ink-2); margin-top: 4px; } .kpi .n { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .tw { width: 100%; } table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th { text-align: left; font: 600 11px var(--sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); padding: 8px 8px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); cursor: pointer; }
+  th.sorted { color: var(--accent); } th .arrow { opacity: .4; } th.sorted .arrow { opacity: 1; }
+  td { padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; font-size: 13px; }
+  td.num, th.num { text-align: right; }
+  tr.row { cursor: pointer; } tr.row:hover td { background: var(--surface-alt); }
+  .chip { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-decoration: none; white-space: nowrap; }
+  .c-good { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+  .c-warn { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); }
+  .c-bad { background: color-mix(in srgb, var(--critical) 15%, transparent); color: var(--critical); }
+  .c-none { background: var(--surface-alt); color: var(--ink-3); }
+  .c-acc { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+  a { color: var(--accent); }
+  .pill-toggle { border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 4px 12px; font: 600 12px var(--sans); cursor: pointer; }
+  .pill-toggle[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .search { border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 6px 10px; font: 13px var(--sans); min-width: 220px; }
+  .muted { color: var(--ink-3); } .small { font-size: 12px; }
+  .focus-list { margin: 8px 0 0; padding-left: 18px; } .focus-list li { margin: 4px 0; }
+  .inline-box { background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; white-space: normal; }
+  .ev { border-left: 3px solid var(--border); padding: 6px 0 6px 12px; margin: 10px 0; }
+  .ev.sonnet { border-color: var(--seg-main); } .ev.opus { border-color: var(--seg-low); } .ev.l3 { border-color: var(--seg-premium); }
+  .ev.final, .ev.grade { border-color: var(--good); } .ev.summary { border-color: var(--ink-3); }
+  .ev-h { font: 600 12px var(--sans); color: var(--ink-2); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ev-t { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; margin-top: 4px; max-height: 340px; overflow-y: auto; }
+  .topbar { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); }
+  .viewers { display: inline-flex; align-items: center; gap: 4px; }
+  .viewer-dot { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 11px var(--sans); background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border); }
+  .viewer-dot.me { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .top-btn { border: 1px solid var(--border); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 5px 12px; font: 600 12px var(--sans); cursor: pointer; }
+  .top-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .signin { max-width: 440px; margin: 12vh auto 0; text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .signin p { color: var(--ink-2); font-size: 14px; line-height: 1.5; margin: 0; } .signin .msg { color: var(--critical); font-size: 13px; }
+  .primary-btn { border: none; background: var(--accent); color: #fff; border-radius: 8px; padding: 11px 20px; font: 600 14px var(--sans); cursor: pointer; }
+  .footer { text-align: center; color: var(--ink-3); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="dash"><div class="wrap">
+
+  <div class="topbar" id="topbar" hidden>
+    <span class="viewers" id="viewers"></span><span id="viewerName"></span>
+    <a class="top-btn" href="https://bqe-support.github.io/boards/" style="text-decoration:none">Support Boards</a>
+    <button type="button" class="top-btn" id="refreshBtn">Refresh</button>
+    <button type="button" class="top-btn" id="themeBtn">Theme</button>
+    <button type="button" class="top-btn" id="signOutBtn">Sign out</button>
+  </div>
+
+  <div class="signin" id="signin" hidden>
+    <div class="eyebrow">Support Operations &middot; Escalations</div>
+    <h1>ES Analyst Watch</h1>
+    <p>New escalations with the Sonnet and Opus drafts, what L3 answered, and how each one was graded.</p>
+    <button type="button" class="primary-btn" id="signInBtn">Sign in with RingCentral</button>
+    <div class="msg" id="signinMsg"></div>
+  </div>
+
+  <div id="board" hidden style="display:flex; flex-direction:column; gap:24px;">
+    <div class="masthead">
+      <div class="eyebrow">Support Operations &middot; Escalations</div>
+      <h1>ES Analyst Watch</h1>
+      <div class="scope-line">Every new Jira ES ticket gets an evidence file, a draft from Sonnet 5.5 and one from Opus 5.5 (medium effort, read only), the L3 comments as they arrive, and on solve a final answer with a grade for each draft and for L3. Drafts never see L3 comments and nothing is written to Jira.</div>
+      <span class="snapshot-tag"><span class="snapshot-dot" id="dot"></span><span id="snap">Loading&hellip;</span></span>
+    </div>
+
+    <details class="panel" id="focus" open><summary>Where to focus</summary><ul class="focus-list" id="focusList"></ul></details>
+
+    <div class="kpi-grid" id="kpis"></div>
+
+    <div class="panel">
+      <h2 class="section-title">How each one did</h2>
+      <div class="tw"><table id="gradeTable"><thead><tr><th style="width:22%">Who</th><th class="num">Graded</th><th class="num">Match / Correct</th><th class="num">Partial / Partly</th><th class="num">Miss / Wrong</th><th class="num">Not scored / Cannot tell</th><th class="num">Rate</th></tr></thead><tbody></tbody></table></div>
+      <div class="small muted" style="margin-top:8px">Drafts are graded Match, Partial, Miss or Not scored against the verified answer. L3 is audited as Correct, Partly correct, Wrong or Cannot tell. Rate = Match (or Correct) divided by the three scored grades.</div>
+    </div>
+
+    <div class="panel" id="casesPanel">
+      <h2 class="section-title">Tickets</h2>
+      <div class="tools">
+        <button class="pill-toggle" data-f="all" aria-pressed="true">All</button>
+        <button class="pill-toggle" data-f="open" aria-pressed="false">Open</button>
+        <button class="pill-toggle" data-f="solved" aria-pressed="false">Solved</button>
+        <input class="search" id="search" placeholder="Search key or summary">
+        <span class="small muted" id="count"></span>
+      </div>
+      <div class="tw"><table id="cases"><thead><tr>
+        <th data-k="key" style="width:9%">Ticket<span class="arrow"></span></th>
+        <th data-k="summary" style="width:24%">Summary<span class="arrow"></span></th>
+        <th data-k="created" style="width:10%">Created<span class="arrow"></span></th>
+        <th data-k="state" style="width:8%">State<span class="arrow"></span></th>
+        <th data-k="first_draft_min" class="num" style="width:7%">Draft in<span class="arrow"></span></th>
+        <th data-k="sonnet" style="width:13%">Sonnet verdict<span class="arrow"></span></th>
+        <th data-k="opus" style="width:13%">Opus verdict<span class="arrow"></span></th>
+        <th data-k="first_l3_min" class="num" style="width:7%">L3 in<span class="arrow"></span></th>
+        <th data-k="g_l3" style="width:9%">Grades S / O / L3<span class="arrow"></span></th>
+      </tr></thead><tbody id="caseBody"></tbody></table></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel"><h2 class="section-title">Pipeline health</h2><div id="health" class="small"></div></div>
+      <div class="panel"><h2 class="section-title">Cost</h2><div id="cost" class="small"></div></div>
+    </div>
+
+    <details class="panel"><summary>Methodology and scope notes</summary>
+      <div class="small" style="margin-top:10px; display:flex; flex-direction:column; gap:8px">
+        <div>Tickets are picked up within about a minute of creation. The evidence file is built about 3 minutes later (so the Zendesk link and the attachments exist; if the Zendesk ticket is still unlinked the check repeats once after 4 minutes), then both analysts run.</div>
+        <div>Analysts read the ticket text, the linked Zendesk thread cut at ES creation, and the reporter's screenshots (images only; videos are listed but not viewed), and search Jira and the CORE Help Center. A draft that ends with requests for more information gets a second pass with Zendesk search added, and must answer then. The admin portal is not part of this pipeline.</div>
+        <div>L3 comments are recorded with the time they were written. When the ticket is Closed or Resolved to L1 the final answer and solved time are recorded, L3 is audited first, then each draft is graded against the verified answer (an L3 answer that was only partly right is not treated as ground truth).</div>
+        <div>Grades come from an LLM judge (Sonnet 5.5). Earlier calibration agreed with hand grades on 14 of 20 tickets, so read single grades as a lean and hand-check the Wrong and Partly correct audits.</div>
+        <div>Cost counts every input token at full price, including cached ones, so it overstates the real bill somewhat.</div>
+      </div>
+    </details>
+    <div class="footer">BQE Software &middot; Internal &middot; Version 1.0</div>
+  </div>
+
+</div></div>
+<script>
+(function () {
+  var BOARD = "es-watch", FN = "es-analyst-board", REFRESH_MS = 60000;
+  var DATA = null, filter = "all", sortKey = "created", sortDir = -1, openKey = null, VIEWER = null, refreshTimer = null;
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function dur(min) { if (min == null) return "-"; if (min < 90) return Math.round(min) + " min"; if (min < 2880) return (min / 60).toFixed(1) + " h"; return (min / 1440).toFixed(1) + " d"; }
+  function when(iso) { if (!iso) return "-"; var d = new Date(iso); return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }); }
+  function gchip(g) {
+    if (!g) return '<span class="chip c-none">-</span>';
+    var cls = { Match: "c-good", Correct: "c-good", Partial: "c-warn", "Partly correct": "c-warn", Miss: "c-bad", Wrong: "c-bad" }[g] || "c-none";
+    return '<span class="chip ' + cls + '">' + esc(g === "Partly correct" ? "Partly" : g === "Not scored" ? "N/S" : g === "Cannot tell" ? "Cannot tell" : g) + '</span>';
+  }
+  function median(a) { a = a.filter(function (x) { return x != null; }).sort(function (x, y) { return x - y; }); if (!a.length) return null; var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+  function rate(g, good) { var s = (g[good] || 0), t = s + (g.Partial || g["Partly correct"] || 0) + (g.Miss || g.Wrong || 0); return t ? Math.round(100 * s / t) + "%" : "-"; }
+
+  function kpis(d) {
+    var c = d.cases, open = c.filter(function (x) { return x.state !== "solved"; }).length, solved = c.length - open;
+    var withDraft = c.filter(function (x) { return x.first_draft_min != null; });
+    var gs = d.grades;
+    function tile(id, v, l, n, f) { return '<button type="button" class="kpi' + (f && filter === f ? " active" : "") + '" data-f="' + (f || "") + '" data-go="' + id + '"><div class="v">' + v + '</div><div class="l">' + l + '</div><div class="n">' + (n || "") + '</div></button>'; }
+    $("kpis").innerHTML =
+      tile("all", c.length, "Tickets tracked", "since go-live " + new Date(d.cfg.go_live).toLocaleDateString(undefined, { month: "short", day: "numeric" }), "all") +
+      tile("open", open, "Open", "waiting on L3", "open") + tile("solved", solved, "Solved", "graded " + ((gs.l3.Correct || 0) + (gs.l3["Partly correct"] || 0) + (gs.l3.Wrong || 0) + (gs.l3["Cannot tell"] || 0)), "solved") +
+      tile("t", dur(median(withDraft.map(function (x) { return x.first_draft_min; }))), "Median time to first draft", withDraft.length + " tickets", "") +
+      tile("sg", rate(gs.sonnet, "Match"), "Sonnet match rate", "of scored drafts", "") + tile("og", rate(gs.opus, "Match"), "Opus match rate", "of scored drafts", "") +
+      tile("lg", rate(gs.l3, "Correct"), "L3 judged correct", "of rated answers", "") +
+      tile("sp", "$" + d.spend_today.toFixed(2), "Model spend today", "cap $" + d.cfg.daily_budget_usd, "");
+    [].forEach.call($("kpis").querySelectorAll(".kpi"), function (b) {
+      b.addEventListener("click", function () { var f = b.getAttribute("data-f"); if (f) { filter = f; renderCases(); renderKpis(); $("casesPanel").scrollIntoView({ behavior: "smooth", block: "start" }); } });
+    });
+  }
+  function renderKpis() { if (DATA) kpis(DATA); [].forEach.call(document.querySelectorAll(".pill-toggle"), function (p) { p.setAttribute("aria-pressed", String(p.getAttribute("data-f") === filter)); }); }
+
+  function focus(d) {
+    var items = [], now = Date.now();
+    var wait = d.cases.filter(function (x) { return x.state === "waiting" && x.first_l3_min == null; }).sort(function (a, b) { return new Date(a.created) - new Date(b.created); });
+    if (wait.length) items.push('<b>' + wait.length + '</b> open ticket' + (wait.length > 1 ? "s have" : " has") + ' no L3 comment yet. Oldest: ' + link(wait[0].key) + ' (' + dur((now - new Date(wait[0].created)) / 60000) + ' old).');
+    var dis = d.cases.filter(function (x) { return x.sonnet && x.opus && x.state !== "solved" && x.sonnet.split(/[ (]/)[0] !== x.opus.split(/[ (]/)[0] && x.sonnet.slice(0, 18) !== x.opus.slice(0, 18); });
+    if (dis.length) items.push('<b>' + dis.length + '</b> open ticket' + (dis.length > 1 ? "s" : "") + ' where Sonnet and Opus gave different verdicts: ' + dis.slice(0, 4).map(function (x) { return link(x.key); }).join(", ") + '.');
+    var bad = d.cases.filter(function (x) { return x.g_l3 === "Wrong" || x.g_l3 === "Partly correct"; });
+    if (bad.length) items.push('<b>' + bad.length + '</b> solved ticket' + (bad.length > 1 ? "s" : "") + ' with an L3 answer rated Wrong or Partly correct, worth a hand check: ' + bad.slice(0, 5).map(function (x) { return link(x.key); }).join(", ") + '.');
+    if (d.jobs.error) items.push('<b>' + d.jobs.error + '</b> job' + (d.jobs.error > 1 ? "s" : "") + ' failed after three tries, see Pipeline health.');
+    if (!d.cfg.enabled) items.push('The pipeline is switched off, new tickets are not being picked up.');
+    $("focusList").innerHTML = items.length ? items.map(function (t) { return "<li>" + t + "</li>"; }).join("") : '<li class="muted">Nothing needs attention right now.</li>';
+  }
+  function link(k) { return '<a href="https://bqetrack.atlassian.net/browse/' + esc(k) + '" target="_blank" rel="noopener">' + esc(k) + '</a>'; }
+
+  function gradeTable(d) {
+    var rows = [["Sonnet 5.5", d.grades.sonnet, ["Match", "Partial", "Miss", "Not scored"], "Match"], ["Opus 5.5", d.grades.opus, ["Match", "Partial", "Miss", "Not scored"], "Match"], ["L3 (audited)", d.grades.l3, ["Correct", "Partly correct", "Wrong", "Cannot tell"], "Correct"]];
+    $("gradeTable").querySelector("tbody").innerHTML = rows.map(function (r) {
+      var g = r[1], n = r[2].reduce(function (s, k) { return s + (g[k] || 0); }, 0);
+      return "<tr><td>" + r[0] + '</td><td class="num">' + n + "</td>" + r[2].map(function (k) { return '<td class="num">' + (g[k] || 0) + "</td>"; }).join("") + '<td class="num">' + rate(g, r[3]) + "</td></tr>";
+    }).join("");
+  }
+
+  function renderCases() {
+    var q = $("search").value.trim().toLowerCase();
+    var rows = DATA.cases.filter(function (x) {
+      if (filter === "open" && x.state === "solved") return false; if (filter === "solved" && x.state !== "solved") return false;
+      return !q || (x.key + " " + (x.summary || "")).toLowerCase().indexOf(q) >= 0;
+    });
+    rows.sort(function (a, b) { var x = a[sortKey], y = b[sortKey]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+    $("count").textContent = rows.length + " of " + DATA.cases.length;
+    [].forEach.call(document.querySelectorAll("#cases th"), function (th) { var k = th.getAttribute("data-k"); th.classList.toggle("sorted", k === sortKey); th.querySelector(".arrow").textContent = k === sortKey ? (sortDir > 0 ? " ▲" : " ▼") : " ↕"; });
+    var html = rows.map(function (x) {
+      var st = x.state === "solved" ? '<span class="chip c-good">Solved</span>' : x.state === "waiting" ? '<span class="chip c-acc">Waiting</span>' : '<span class="chip c-warn">' + esc(x.state === "queued" ? "Queued" : "Working") + "</span>";
+      return '<tr class="row" data-key="' + esc(x.key) + '"><td>' + link(x.key) + "</td><td>" + esc(x.summary) + (x.error ? '<div class="small" style="color:var(--critical)">' + esc(x.error) + "</div>" : "") + "</td><td>" + when(x.created) + "</td><td>" + st + '</td><td class="num">' + dur(x.first_draft_min) +
+        "</td><td>" + esc(x.sonnet || "-") + "</td><td>" + esc(x.opus || "-") + '</td><td class="num">' + dur(x.first_l3_min) + "</td><td>" + gchip(x.g_sonnet) + " " + gchip(x.g_opus) + " " + gchip(x.g_l3) + "</td></tr>" +
+        (openKey === x.key ? '<tr class="inline-drill"><td colspan="9"><div class="inline-box" id="drill">Loading&hellip;</div></td></tr>' : "");
+    }).join("");
+    $("caseBody").innerHTML = html || '<tr><td colspan="9" class="muted">No tickets yet.</td></tr>';
+    if (openKey) loadCase(openKey);
+  }
+  var caseCache = {};
+  function loadCase(k) {
+    BQEBoard.api(FN + "?case=" + encodeURIComponent(k)).then(function (j) {
+      caseCache[k] = j; var el = $("drill"); if (el && openKey === k) el.innerHTML = drillHtml(j);
+    }).catch(function (e) { var el = $("drill"); if (el) el.textContent = "Could not load: " + e.message; });
+  }
+  function drillHtml(j) {
+    var h = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(j.key) + " timeline</b><button type=\"button\" class=\"top-btn\" id=\"drillClose\">Close</button></div>";
+    h += j.events.map(function (e) {
+      var who = { sonnet: "Sonnet 5.5", opus: "Opus 5.5", l3: "L3" + (e.author ? " (" + esc(e.author) + ")" : ""), summary: "Summary", system: "System" }[e.actor] || esc(e.actor);
+      var meta = [];
+      if (e.verdict) meta.push("verdict: " + esc(e.verdict.slice(0, 90)));
+      if (e.cost) meta.push("$" + Number(e.cost).toFixed(2)); if (e.seconds) meta.push(Math.round(e.seconds) + " s"); if (e.tools) meta.push(e.tools + " tool calls"); if (e.images && e.images !== "0") meta.push(e.images + " image(s)");
+      return '<div class="ev ' + esc(e.kind === "draft" ? e.actor : e.kind === "l3" ? "l3" : e.kind) + '"><div class="ev-h"><span>' + when(e.ts) + " UTC-local</span><span>" + who + "</span><span class=\"chip c-none\">" + esc(e.kind) + (e.pass ? " pass " + e.pass : "") + "</span><span class=\"muted\">" + meta.join(" | ") + '</span></div><div class="ev-t">' + esc(e.text) + "</div></div>";
+    }).join("");
+    if (j.evidence) h += '<details style="margin-top:8px"><summary class="small">Evidence file the analysts read (built ' + when(j.evidence.built) + ')</summary><div class="ev-t">' + esc(j.evidence.md) + "</div></details>";
+    return h;
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.id === "drillClose") { openKey = null; renderCases(); return; }
+    var row = t.closest && t.closest("tr.row");
+    if (row && !t.closest("a")) { var k = row.getAttribute("data-key"); openKey = openKey === k ? null : k; renderCases(); return; }
+    if (openKey && !(t.closest && (t.closest(".inline-box") || t.closest(".kpi") || t.closest("th") || t.closest("a") || t.closest("button") || t.closest("input")))) {
+      if (window.getSelection && String(window.getSelection())) return; openKey = null; renderCases();
+    }
+  }, true);
+  [].forEach.call(document.querySelectorAll("#cases th"), function (th) { th.addEventListener("click", function () { var k = th.getAttribute("data-k"); if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = 1; } renderCases(); }); });
+  [].forEach.call(document.querySelectorAll(".pill-toggle"), function (p) { p.addEventListener("click", function () { filter = p.getAttribute("data-f"); renderCases(); renderKpis(); }); });
+  $("search").addEventListener("input", function () { if (DATA) renderCases(); });
+
+  function render() {
+    var d = DATA, age = (Date.now() - new Date(d.generated_at)) / 60000;
+    $("dot").className = "snapshot-dot " + (age < 5 ? "live" : "stale");
+    $("snap").textContent = "Updated " + new Date(d.generated_at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) + " | refreshes every minute" + (d.cfg.enabled ? "" : " | pipeline OFF");
+    kpis(d); focus(d); gradeTable(d); renderCases();
+    var j = d.jobs;
+    $("health").innerHTML = "Jobs: <b>" + j.pending + "</b> waiting, <b>" + j.running + "</b> running, <b>" + j.error + "</b> failed. Effort: " + esc(d.cfg.effort) + ". Tickets with a draft: " + d.timing.cases_with_draft + "; with an L3 comment: " + d.timing.cases_with_l3 + "." +
+      (d.errors.length ? "<ul class='focus-list'>" + d.errors.map(function (e) { return "<li>" + esc(e.key) + " " + esc(e.stage) + (e.model ? " " + esc(e.model) : "") + ": " + esc(e.error) + "</li>"; }).join("") + "</ul>" : "");
+    var tot = d.cases.reduce(function (s, x) { return s + (x.cost || 0); }, 0), n = d.cases.filter(function (x) { return x.cost > 0; }).length;
+    $("cost").innerHTML = "Today: <b>$" + d.spend_today.toFixed(2) + "</b> of a $" + d.cfg.daily_budget_usd + " daily cap. All tickets so far: <b>$" + tot.toFixed(2) + "</b>" + (n ? " (about $" + (tot / n).toFixed(2) + " a ticket on " + n + " tickets)" : "") + ". The cap stops new work for the day; it does not interrupt a draft already running.";
+  }
+  function load() {
+    BQEBoard.api(FN).then(function (j) { DATA = j; render(); }).catch(function (e) { $("snap").textContent = "Could not load: " + e.message; $("dot").className = "snapshot-dot stale"; });
+  }
+  function showSignin(msg) { clearInterval(refreshTimer); refreshTimer = null; $("board").hidden = true; $("topbar").hidden = true; $("signin").hidden = false; $("signinMsg").textContent = msg || ""; }
+  function renderViewers(people) { $("viewers").innerHTML = people.map(function (p) { return '<span class="viewer-dot' + (p.me ? " me" : "") + '" title="' + esc(p.name + (p.me ? " (you)" : "")) + '">' + esc(p.initials) + "</span>"; }).join(""); }
+  $("signInBtn").addEventListener("click", function () { $("signinMsg").textContent = ""; BQEBoard.signIn().catch(function (e) { showSignin(e.message); }); });
+  $("signOutBtn").addEventListener("click", function () { BQEBoard.signOut(); });
+  $("refreshBtn").addEventListener("click", load);
+  $("themeBtn").addEventListener("click", function () {
+    var r = document.documentElement, cur = r.getAttribute("data-theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = cur === "dark" ? "light" : "dark"; r.setAttribute("data-theme", next); try { localStorage.setItem("esWatch.theme", next); } catch (e) {}
+  });
+  try { var th = localStorage.getItem("esWatch.theme"); if (th) document.documentElement.setAttribute("data-theme", th); } catch (e) {}
+  BQEBoard.start({
+    board: BOARD, onSignIn: showSignin,
+    onReady: function (v) {
+      VIEWER = v; $("signin").hidden = true; $("board").hidden = false; $("topbar").hidden = false;
+      $("viewerName").innerHTML = "Viewing: <b>" + esc(v.name) + "</b>"; BQEBoard.presence(renderViewers);
+      load(); if (!refreshTimer) refreshTimer = setInterval(function () { if (document.visibilityState === "visible" && !openKey) load(); }, REFRESH_MS);
+    }
+  });
+  // pick up a newly published version of this page (every 5 minutes)
+  var pageHash = null;
+  function checkVersion() {
+    if (!window.crypto || !crypto.subtle || location.protocol === "file:") return;
+    fetch(location.pathname, { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : null; }).then(function (t) {
+      if (!t) return; return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) { var h = Array.from(new Uint8Array(b)).join(","); if (pageHash === null) pageHash = h; else if (h !== pageHash && !openKey) location.reload(); });
+    }).catch(function () {});
+  }
+  checkVersion(); setInterval(checkVersion, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
