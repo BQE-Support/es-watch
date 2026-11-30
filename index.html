@@ -170,7 +170,7 @@
         <div>Cost counts every input token at full price, including cached ones, so it overstates the real bill somewhat.</div>
       </div>
     </details>
-    <div class="footer">BQE Software &middot; Internal &middot; Version 1.1</div>
+    <div class="footer">BQE Software &middot; Internal &middot; Version 1.2</div>
   </div>
 
 </div></div>
@@ -261,7 +261,7 @@
       var meta = [];
       if (e.verdict) meta.push("verdict: " + esc(e.verdict.slice(0, 90)));
       if (e.cost) meta.push("$" + Number(e.cost).toFixed(2)); if (e.seconds) meta.push(Math.round(e.seconds) + " s"); if (e.tools) meta.push(e.tools + " tool calls"); if (e.images && e.images !== "0") meta.push(e.images + " image(s)");
-      return '<div class="ev ' + esc(e.kind === "draft" ? e.actor : e.kind === "l3" ? "l3" : e.kind) + '"><div class="ev-h"><span>' + when(e.ts) + " UTC-local</span><span>" + who + "</span><span class=\"chip c-none\">" + esc(e.kind) + (e.pass ? " pass " + e.pass : "") + "</span><span class=\"muted\">" + meta.join(" | ") + '</span></div><div class="ev-t">' + esc(e.text) + "</div></div>";
+      return '<div class="ev ' + esc(e.kind === "draft" ? e.actor : e.kind === "l3" ? "l3" : e.kind) + '"><div class="ev-h"><span>' + when(e.ts) + " (your time)</span><span>" + who + "</span><span class=\"chip c-none\">" + esc(e.kind) + (e.pass ? " pass " + e.pass : "") + "</span><span class=\"muted\">" + meta.join(" | ") + '</span></div><div class="ev-t">' + esc(e.text) + "</div></div>";
     }).join("");
     if (j.evidence) h += '<details style="margin-top:8px"><summary class="small">Evidence file the analysts read (built ' + when(j.evidence.built) + ')</summary><div class="ev-t">' + esc(j.evidence.md) + "</div></details>";
     return h;
