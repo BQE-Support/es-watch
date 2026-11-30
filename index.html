@@ -145,12 +145,13 @@
       </div>
       <div class="tw"><table id="cases"><thead><tr>
         <th data-k="key" style="width:9%">Ticket<span class="arrow"></span></th>
-        <th data-k="summary" style="width:24%">Summary<span class="arrow"></span></th>
+        <th data-k="summary" style="width:18%">Summary<span class="arrow"></span></th>
         <th data-k="created" style="width:10%">Created<span class="arrow"></span></th>
         <th data-k="state" style="width:8%">State<span class="arrow"></span></th>
         <th data-k="first_draft_min" class="num" style="width:7%">Draft in<span class="arrow"></span></th>
-        <th data-k="sonnet" style="width:13%">Sonnet verdict<span class="arrow"></span></th>
-        <th data-k="opus" style="width:13%">Opus verdict<span class="arrow"></span></th>
+        <th data-k="sonnet" style="width:12%">Sonnet verdict<span class="arrow"></span></th>
+        <th data-k="opus" style="width:12%">Opus verdict<span class="arrow"></span></th>
+        <th data-k="l3" style="width:16%">L3 verdict<span class="arrow"></span></th>
         <th data-k="first_l3_min" class="num" style="width:7%">L3 in<span class="arrow"></span></th>
         <th data-k="g_l3" style="width:9%">Grades S / O / L3<span class="arrow"></span></th>
       </tr></thead><tbody id="caseBody"></tbody></table></div>
@@ -242,10 +243,10 @@
     var html = rows.map(function (x) {
       var st = x.state === "solved" ? '<span class="chip c-good">Solved</span>' : x.state === "waiting" ? '<span class="chip c-acc">Waiting</span>' : '<span class="chip c-warn">' + esc(x.state === "queued" ? "Queued" : "Working") + "</span>";
       return '<tr class="row" data-key="' + esc(x.key) + '"><td>' + link(x.key) + "</td><td>" + esc(x.summary) + (x.error ? '<div class="small" style="color:var(--critical)">' + esc(x.error) + "</div>" : "") + "</td><td>" + when(x.created) + "</td><td>" + st + '</td><td class="num">' + dur(x.first_draft_min) +
-        "</td><td>" + esc(x.sonnet || "-") + "</td><td>" + esc(x.opus || "-") + '</td><td class="num">' + dur(x.first_l3_min) + "</td><td>" + gchip(x.g_sonnet) + " " + gchip(x.g_opus) + " " + gchip(x.g_l3) + "</td></tr>" +
-        (openKey === x.key ? '<tr class="inline-drill"><td colspan="9"><div class="inline-box" id="drill">Loading&hellip;</div></td></tr>' : "");
+        "</td><td>" + esc(x.sonnet || "-") + "</td><td>" + esc(x.opus || "-") + "</td><td>" + (x.l3 ? (x.l3_kind === "comment" ? '<span class="small muted">Latest comment: </span>' : "") + esc(x.l3) + (x.l3.length >= 220 ? "..." : "") : "-") + '</td><td class="num">' + dur(x.first_l3_min) + "</td><td>" + gchip(x.g_sonnet) + " " + gchip(x.g_opus) + " " + gchip(x.g_l3) + "</td></tr>" +
+        (openKey === x.key ? '<tr class="inline-drill"><td colspan="10"><div class="inline-box" id="drill">Loading&hellip;</div></td></tr>' : "");
     }).join("");
-    $("caseBody").innerHTML = html || '<tr><td colspan="9" class="muted">No tickets yet.</td></tr>';
+    $("caseBody").innerHTML = html || '<tr><td colspan="10" class="muted">No tickets yet.</td></tr>';
     if (openKey) loadCase(openKey);
   }
   var caseCache = {};
