@@ -136,7 +136,7 @@
         <div class="phases">
           <div class="phase done"><div class="ph-n">Phase 1 &middot; done</div><div class="ph-t">Pick the setup</div><div>Nov 23 to 27. Tested models and evidence on solved tickets.</div></div>
           <div class="phase now"><div class="ph-n">Phase 2 &middot; now</div><div class="ph-t">Autonomous and graded</div><div>Since Nov 30. Drafts on every new ES ticket, shadow mode, nothing written anywhere.</div></div>
-          <div class="phase"><div class="ph-n">Phase 3 &middot; next</div><div class="ph-t">Drafts on the ES ticket</div><div>Drafts posted as ES comments so L3 can review them.</div></div>
+          <div class="phase"><div class="ph-n">Phase 3 &middot; next</div><div class="ph-t">Pick a winner, drafts on the ES ticket</div><div>Choose the winning model. Drafts posted as ES comments so L3 can review them.</div></div>
           <div class="phase"><div class="ph-n">Phase 4 &middot; last</div><div class="ph-t">High certainty posts to ES and ZD</div><div>L1 and L2 act in about 5 minutes.</div></div>
         </div>
 
@@ -178,7 +178,8 @@
         <div>Every new ES ticket is picked up within a minute. Three minutes later the evidence is built and both analysts write a draft, with a median of 5 minutes from ticket creation to first draft. When L3 answers and the ticket closes, the system records what L3 did, audits it, and grades both drafts. Nothing is written to Jira or Zendesk, and the L3s never see the drafts.</div>
         <div>We expect to run this for one to two weeks, roughly 150 to 350 more tickets at current volume. In that time we grade every closed ticket, fold what L3 confirms into the knowledge the analysts read (the Help Center skill, the escalation playbook, the Gusto notes), and watch whether the match rate climbs as the models are trained on real L3 answers. We also keep a list of Help Center article gaps that L3 answers expose. Spend is capped at $40 a day.</div>
 
-        <h3 class="poc-h">Phase 3: drafts in front of L3</h3>
+        <h3 class="poc-h">Phase 3: pick a winner and put drafts in front of L3</h3>
+        <div>Phase 3 also picks the winning model. By then we will have a few hundred graded tickets for Sonnet and Opus side by side, so we compare them on match rate, how often each is the one that got it right when the other missed, cost per ticket, and how L3 rates each draft. The loser is dropped, or kept only as a cheap second opinion if it catches tickets the winner misses. Running one model instead of two also cuts the cost per ticket.</div>
         <div>Once the match rate has settled, the drafts get written to the ES ticket as a comment. L3 reads them before starting and marks each as right, partly right or wrong. That gives us a measured number for L3 time saved instead of the estimate we have today, and a grade source that is not our own judge. This step needs a write path to Jira and a go-ahead from the L3 team.</div>
 
         <h3 class="poc-h">Phase 4: high certainty answers reach L1 and L2</h3>
@@ -233,7 +234,7 @@
         <div>Cost counts every input token at full price, including cached ones, so it overstates the real bill somewhat.</div>
       </div>
     </details>
-    <div class="footer">BQE Software &middot; Internal &middot; Version 1.5</div>
+    <div class="footer">BQE Software &middot; Internal &middot; Version 1.6</div>
   </div>
 
 </div></div>
