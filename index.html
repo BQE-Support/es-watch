@@ -96,6 +96,12 @@
   .primary-btn { border: none; background: var(--accent); color: #fff; border-radius: 8px; padding: 11px 20px; font: 600 14px var(--sans); cursor: pointer; }
   .footer { text-align: center; color: var(--ink-3); font-size: 12px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+  .phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } @media (max-width: 800px) { .phases { grid-template-columns: 1fr 1fr; } }
+  .phase { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-alt); }
+  .phase.done { border-color: var(--good); } .phase.now { border-color: var(--accent); background: var(--accent-soft); }
+  .ph-n { font: 700 11px var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); } .ph-t { font: 400 15px var(--serif); margin: 2px 0 4px; color: var(--ink); }
+  .poc-h { font: 400 15px var(--serif); margin: 6px 0 0; color: var(--ink); } .poc-ul { margin: 0; padding-left: 18px; } .poc-ul li { margin: 4px 0; }
+  .poc-t th { cursor: default; } .poc-t td { font-size: 12.5px; }
 </style>
 </head>
 <body>
@@ -123,6 +129,62 @@
       <div class="scope-line">Every new Jira ES ticket gets an evidence file, a draft from Sonnet 5.5 and one from Opus 5.5 (medium effort, read only), the L3 comments as they arrive, and on solve a final answer with a grade for each draft and for L3. Drafts never see L3 comments and nothing is written to Jira.</div>
       <span class="snapshot-tag"><span class="snapshot-dot" id="dot"></span><span id="snap">Loading&hellip;</span></span>
     </div>
+
+    <details class="panel" id="poc">
+      <summary>POC progress: how we got here and where it is going</summary>
+      <div class="small poc" style="margin-top:12px; display:flex; flex-direction:column; gap:12px">
+        <div class="phases">
+          <div class="phase done"><div class="ph-n">Phase 1 &middot; done</div><div class="ph-t">Pick the setup</div><div>Nov 23 to 27. Tested models and evidence on solved tickets.</div></div>
+          <div class="phase now"><div class="ph-n">Phase 2 &middot; now</div><div class="ph-t">Autonomous and graded</div><div>Since Nov 30. Drafts on every new ES ticket, shadow mode, nothing written anywhere.</div></div>
+          <div class="phase"><div class="ph-n">Phase 3 &middot; next</div><div class="ph-t">Drafts on the ES ticket</div><div>Drafts posted as ES comments so L3 can review them.</div></div>
+          <div class="phase"><div class="ph-n">Phase 4 &middot; last</div><div class="ph-t">High certainty posts to ES and ZD</div><div>L1 and L2 act in about 5 minutes.</div></div>
+        </div>
+
+        <h3 class="poc-h">Phase 1: how we chose the two analysts</h3>
+        <div>We did not start from a favorite model. We ran the same read-only agent on solved ES tickets, hid the L3 answer, and graded each draft against what L3 actually did: Match (same cause and fix), Partial (right area, incomplete) or Miss. We changed one thing at a time: the prompt, the model (Opus or Sonnet), the effort (medium or high), and the evidence given (ticket text only, admin portal facts pulled by hand, the reporter's screenshots, the linked Zendesk thread). In all, 1,323 test runs across 26 setups.</div>
+        <div class="tw"><table class="poc-t"><thead><tr><th style="width:40%">Test</th><th style="width:38%">Setup</th><th class="num" style="width:10%">Tickets</th><th class="num" style="width:12%">Match</th></tr></thead><tbody>
+          <tr><td>Solved 20, first prompt</td><td>Opus medium, text only</td><td class="num">20</td><td class="num">35%</td></tr>
+          <tr><td>Same tickets, tightened prompt</td><td>Opus medium, text only</td><td class="num">18</td><td class="num">44%</td></tr>
+          <tr><td>Fresh 20, never seen</td><td>Opus medium, text only</td><td class="num">20</td><td class="num">55%</td></tr>
+          <tr><td>Fresh 20</td><td>Sonnet medium, or Opus high, text only</td><td class="num">20</td><td class="num">55% each</td></tr>
+          <tr><td>Fresh 20</td><td>Opus medium with admin portal facts</td><td class="num">20</td><td class="num">55%</td></tr>
+          <tr><td>Fresh 20</td><td>Opus medium with screenshots (with or without Zendesk)</td><td class="num">20</td><td class="num">65%</td></tr>
+          <tr><td>Live, tickets closed since Nov 23</td><td>Opus medium, screenshots + Zendesk</td><td class="num">56</td><td class="num">47%</td></tr>
+          <tr><td>Live</td><td>Sonnet medium, screenshots</td><td class="num">56</td><td class="num">41%</td></tr>
+          <tr><td>Live</td><td>Opus medium, text only</td><td class="num">56</td><td class="num">26%</td></tr>
+        </tbody></table></div>
+        <div>What the tests told us:</div>
+        <ul class="poc-ul">
+          <li>Screenshots were the one input that clearly helped. Opus went from 11 to 13 matches of 20, and the extra matches were tickets where the answer was visible in the image. On live tickets, text only scored 26% against 47% with screenshots and Zendesk.</li>
+          <li>Higher effort did not help. Opus high matched the same 11 of 20 as Opus medium at about 38% more cost.</li>
+          <li>Admin portal facts did not help either (11 of 20 both ways), and once pushed a draft toward a wrong theory, so they are not part of the automated pipeline.</li>
+          <li>Opus and Sonnet are close on accuracy and miss different tickets. Sonnet costs about $0.21 a ticket and Opus about $0.55, so we run both, with Sonnet as the cheap second opinion.</li>
+          <li>The first prompt scored 35%, a tightened prompt 44%, and a fresh set of tickets 55%. Part of that is tuning and part is the fresh tickets being easier, so treat the numbers as a range, not a promise. With 20 tickets per test, the 55% result could be anywhere from 34% to 74%.</li>
+          <li>L3 is not a perfect answer key. We audit L3 too, and a large share of closed answers were only partly right or unclear, so some draft grades are generous and some are harsh.</li>
+        </ul>
+        <div>The result: Opus 5.5 and Sonnet 5.5 at medium effort, each with the ticket text, the reporter's screenshots, the linked Zendesk thread, and Jira and Help Center search.</div>
+
+        <h3 class="poc-h">What it has cost so far</h3>
+        <div class="tw"><table class="poc-t"><tbody>
+          <tr><td style="width:40%">Phase 1 test runs (Nov 23 to 30)</td><td id="pocTest">$544</td></tr>
+          <tr><td>Phase 2 live pipeline (since Nov 30 go-live)</td><td id="pocLive">-</td></tr>
+          <tr><td>Total model spend for the POC</td><td id="pocAll">-</td></tr>
+          <tr><td>Model run time</td><td>About 12 hours of agent time across the test runs. Each ticket takes 25 to 45 seconds to draft.</td></tr>
+          <tr><td>Calendar time</td><td>The agent was built on Nov 23, the setup was chosen by Nov 27, and the automated pipeline went live on Nov 30. About a week of build and testing.</td></tr>
+        </tbody></table></div>
+        <div class="muted">Spend is model fees only, counted at full input price including cached tokens, so it runs a little high. It does not include the LLM judge, grading calls, or the human time spent hand-checking answers.</div>
+
+        <h3 class="poc-h">Phase 2: where we are now</h3>
+        <div>Every new ES ticket is picked up within a minute. Three minutes later the evidence is built and both analysts write a draft, with a median of 5 minutes from ticket creation to first draft. When L3 answers and the ticket closes, the system records what L3 did, audits it, and grades both drafts. Nothing is written to Jira or Zendesk, and the L3s never see the drafts.</div>
+        <div>We expect to run this for one to two weeks, roughly 150 to 350 more tickets at current volume. In that time we grade every closed ticket, fold what L3 confirms into the knowledge the analysts read (the Help Center skill, the escalation playbook, the Gusto notes), and watch whether the match rate climbs as the models are trained on real L3 answers. We also keep a list of Help Center article gaps that L3 answers expose. Spend is capped at $40 a day.</div>
+
+        <h3 class="poc-h">Phase 3: drafts in front of L3</h3>
+        <div>Once the match rate has settled, the drafts get written to the ES ticket as a comment. L3 reads them before starting and marks each as right, partly right or wrong. That gives us a measured number for L3 time saved instead of the estimate we have today, and a grade source that is not our own judge. This step needs a write path to Jira and a go-ahead from the L3 team.</div>
+
+        <h3 class="poc-h">Phase 4: high certainty answers reach L1 and L2</h3>
+        <div>For tickets where both analysts agree, the case matches a known pattern, and the track record for that type is high, the answer also posts to the ES ticket and the linked Zendesk ticket. L1 and L2 can act right away. The target is about 5 minutes from ticket creation, against an average of about 11 hours before L3 first touches an ES ticket (10.7 hours on the live tickets so far, 18.5 hours in the earlier sample). Anything below the certainty bar stays with L3 as it is today. We will set the bar from the graded history before turning this on.</div>
+      </div>
+    </details>
 
     <details class="panel" id="focus" open><summary>Where to focus</summary><ul class="focus-list" id="focusList"></ul></details>
 
@@ -171,7 +233,7 @@
         <div>Cost counts every input token at full price, including cached ones, so it overstates the real bill somewhat.</div>
       </div>
     </details>
-    <div class="footer">BQE Software &middot; Internal &middot; Version 1.2</div>
+    <div class="footer">BQE Software &middot; Internal &middot; Version 1.4</div>
   </div>
 
 </div></div>
@@ -191,6 +253,8 @@
   function median(a) { a = a.filter(function (x) { return x != null; }).sort(function (x, y) { return x - y; }); if (!a.length) return null; var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
   function rate(g, good) { var s = (g[good] || 0), t = s + (g.Partial || g["Partly correct"] || 0) + (g.Miss || g.Wrong || 0); return t ? Math.round(100 * s / t) + "%" : "-"; }
 
+  var TEST_COST = 544.11;
+  function liveCost(d) { return d.cases.reduce(function (a, x) { return a + (x.cost || 0); }, 0); }
   function kpis(d) {
     var c = d.cases, open = c.filter(function (x) { return x.state !== "solved"; }).length, solved = c.length - open;
     var withDraft = c.filter(function (x) { return x.first_draft_min != null; });
@@ -202,7 +266,10 @@
       tile("t", dur(median(withDraft.map(function (x) { return x.first_draft_min; }))), "Median time to first draft", withDraft.length + " tickets", "") +
       tile("sg", rate(gs.sonnet, "Match"), "Sonnet match rate", "of scored drafts", "") + tile("og", rate(gs.opus, "Match"), "Opus match rate", "of scored drafts", "") +
       tile("lg", rate(gs.l3, "Correct"), "L3 judged correct", "of rated answers", "") +
-      tile("sp", "$" + d.spend_today.toFixed(2), "Model spend today", "cap $" + d.cfg.daily_budget_usd, "");
+      tile("sp", "$" + d.spend_today.toFixed(2), "Model spend today", "cap $" + d.cfg.daily_budget_usd, "") +
+      tile("poc", "$" + Math.round(TEST_COST + liveCost(d)).toLocaleString(), "All-time POC cost", "tests $" + Math.round(TEST_COST) + " + live $" + Math.round(liveCost(d)), "");
+    $("pocTest").textContent = "$" + Math.round(TEST_COST); $("pocLive").textContent = "$" + liveCost(d).toFixed(2) + " on " + d.cases.length + " tickets";
+    $("pocAll").innerHTML = "<b>$" + (TEST_COST + liveCost(d)).toFixed(2) + "</b>";
     [].forEach.call($("kpis").querySelectorAll(".kpi"), function (b) {
       b.addEventListener("click", function () { var f = b.getAttribute("data-f"); if (f) { filter = f; renderCases(); renderKpis(); $("casesPanel").scrollIntoView({ behavior: "smooth", block: "start" }); } });
     });
