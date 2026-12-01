@@ -233,7 +233,7 @@
         <div>Cost counts every input token at full price, including cached ones, so it overstates the real bill somewhat.</div>
       </div>
     </details>
-    <div class="footer">BQE Software &middot; Internal &middot; Version 1.4</div>
+    <div class="footer">BQE Software &middot; Internal &middot; Version 1.5</div>
   </div>
 
 </div></div>
@@ -255,6 +255,14 @@
 
   var TEST_COST = 544.11;
   function liveCost(d) { return d.cases.reduce(function (a, x) { return a + (x.cost || 0); }, 0); }
+  function secs(v) { if (v == null) return "-"; return v < 90 ? Math.round(v) + " s" : (v / 60).toFixed(1) + " min"; }
+  function split(a) {
+    a = a.filter(function (x) { return x.first_draft_s != null && x.first_draft_model_s != null && x.pickup_s != null; });
+    if (!a.length) return "";
+    var poll = median(a.map(function (x) { return x.pickup_s; })), model = median(a.map(function (x) { return x.first_draft_model_s; }));
+    var wait = median(a.map(function (x) { return Math.max(0, x.first_draft_s - x.pickup_s - x.first_draft_model_s); }));
+    return "polling for the new ES " + secs(poll) + "<br>evidence delay and queue " + secs(wait) + "<br>model answering " + secs(model) + "<br>" + a.length + " tickets";
+  }
   function kpis(d) {
     var c = d.cases, open = c.filter(function (x) { return x.state !== "solved"; }).length, solved = c.length - open;
     var withDraft = c.filter(function (x) { return x.first_draft_min != null; });
@@ -263,7 +271,7 @@
     $("kpis").innerHTML =
       tile("all", c.length, "Tickets tracked", "since go-live " + new Date(d.cfg.go_live).toLocaleDateString(undefined, { month: "short", day: "numeric" }), "all") +
       tile("open", open, "Open", "waiting on L3", "open") + tile("solved", solved, "Solved", "graded " + ((gs.l3.Correct || 0) + (gs.l3["Partly correct"] || 0) + (gs.l3.Wrong || 0) + (gs.l3["Cannot tell"] || 0)), "solved") +
-      tile("t", dur(median(withDraft.map(function (x) { return x.first_draft_min; }))), "Median time to first draft", withDraft.length + " tickets", "") +
+      tile("t", dur(median(withDraft.map(function (x) { return x.first_draft_min; }))), "Median time to first draft", split(withDraft), "") +
       tile("sg", rate(gs.sonnet, "Match"), "Sonnet match rate", "of scored drafts", "") + tile("og", rate(gs.opus, "Match"), "Opus match rate", "of scored drafts", "") +
       tile("lg", rate(gs.l3, "Correct"), "L3 judged correct", "of rated answers", "") +
       tile("sp", "$" + d.spend_today.toFixed(2), "Model spend today", "cap $" + d.cfg.daily_budget_usd, "") +
