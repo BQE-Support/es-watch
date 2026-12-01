@@ -158,7 +158,7 @@
           <li>Screenshots were the one input that clearly helped. Opus went from 11 to 13 matches of 20, and the extra matches were tickets where the answer was visible in the image. On live tickets, text only scored 26% against 47% with screenshots and Zendesk.</li>
           <li>Higher effort did not help. Opus high matched the same 11 of 20 as Opus medium at about 38% more cost.</li>
           <li>Admin portal facts did not help either (11 of 20 both ways), and once pushed a draft toward a wrong theory, so they are not part of the automated pipeline.</li>
-          <li>Opus and Sonnet are close on accuracy and miss different tickets. Sonnet costs about $0.21 a ticket and Opus about $0.55, so we run both, with Sonnet as the cheap second opinion.</li>
+          <li>Opus and Sonnet are close on accuracy and miss different tickets. Sonnet costs about $0.21 a ticket and Opus about $0.55, so we run both for now and will pick one based on performance.</li>
           <li>The first prompt scored 35%, a tightened prompt 44%, and a fresh set of tickets 55%. Part of that is tuning and part is the fresh tickets being easier, so treat the numbers as a range, not a promise. With 20 tickets per test, the 55% result could be anywhere from 34% to 74%.</li>
           <li>L3 is not a perfect answer key. We audit L3 too, and a large share of closed answers were only partly right or unclear, so some draft grades are generous and some are harsh.</li>
         </ul>
@@ -234,7 +234,7 @@
         <div>Cost counts every input token at full price, including cached ones, so it overstates the real bill somewhat.</div>
       </div>
     </details>
-    <div class="footer">BQE Software &middot; Internal &middot; Version 1.8</div>
+    <div class="footer">BQE Software &middot; Internal &middot; Version 1.9</div>
   </div>
 
 </div></div>
