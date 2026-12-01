@@ -179,11 +179,11 @@
         <div>We expect to run this for one to two weeks, roughly 150 to 350 more tickets at current volume. In that time we grade every closed ticket, fold what L3 confirms into the knowledge the analysts read (the Help Center skill, the escalation playbook, the Gusto notes), and watch whether the match rate climbs as the models are trained on real L3 answers. We also keep a list of Help Center article gaps that L3 answers expose. Spend is capped at $40 a day.</div>
 
         <h3 class="poc-h">Phase 3: pick a winner and put drafts in front of L3</h3>
-        <div>Phase 3 also picks the winning model. By then we will have a few hundred graded tickets for Sonnet and Opus side by side, so we compare them on match rate, how often each is the one that got it right when the other missed, cost per ticket, and how L3 rates each draft. The loser is dropped, or kept only as a cheap second opinion if it catches tickets the winner misses. Running one model instead of two also cuts the cost per ticket.</div>
+        <div>Phase 3 also picks the winning model. By then we will have a few hundred graded tickets for Sonnet and Opus side by side, so we compare them on match rate, how often each is the one that got it right when the other missed, cost per ticket, and how L3 rates each draft. We choose one model and drop the other. Running one model instead of two also cuts the cost per ticket.</div>
         <div>Once the match rate has settled, the drafts get written to the ES ticket as a comment. L3 reads them before starting and marks each as right, partly right or wrong. That gives us a measured number for L3 time saved instead of the estimate we have today, and a grade source that is not our own judge. This step needs a write path to Jira and a go-ahead from the L3 team.</div>
 
         <h3 class="poc-h">Phase 4: high certainty answers reach L1 and L2</h3>
-        <div>For tickets where both analysts agree, the case matches a known pattern, and the track record for that type is high, the answer also posts to the ES ticket and the linked Zendesk ticket. L1 and L2 have an actionable response in about 10 minutes from ticket creation, against an average of about 11 hours before L3 first touches an ES ticket (10.7 hours on the live tickets so far, 18.5 hours in the earlier sample). Anything below the certainty bar stays with L3 as it is today. We will set the bar from the graded history before turning this on.</div>
+        <div>For tickets where the winning model reports high certainty, the case matches a known pattern, and the track record for that type is high, the answer also posts to the ES ticket and the linked Zendesk ticket. L1 and L2 have an actionable response in about 10 minutes from ticket creation, against an average of about 11 hours before L3 first touches an ES ticket (10.7 hours on the live tickets so far, 18.5 hours in the earlier sample). Anything below the certainty bar stays with L3 as it is today. We will set the bar from the graded history before turning this on.</div>
       </div>
     </details>
 
@@ -234,7 +234,7 @@
         <div>Cost counts every input token at full price, including cached ones, so it overstates the real bill somewhat.</div>
       </div>
     </details>
-    <div class="footer">BQE Software &middot; Internal &middot; Version 1.7</div>
+    <div class="footer">BQE Software &middot; Internal &middot; Version 1.8</div>
   </div>
 
 </div></div>
